@@ -1,1445 +1,551 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-
-  <!-- SEO -->
-  <title>cristián heyne</title>
-  <meta name="description" content="cristián heyne. proyectos. process. ethereal. discos.">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://cristianheyne.xyz/">
-  <meta name="google-site-verification" content="ZS6RnXbJx8DUiGagxtIGVts7-MyGjNp5JUSDsAVUbGs" />
-
-  <!-- Open Graph -->
-  <meta property="og:type" content="profile">
-  <meta property="og:locale" content="es_CL">
-  <meta property="og:title" content="cristián heyne">
-  <meta property="og:description" content="cristián heyne. proyectos. process. ethereal. discos.">
-  <meta property="og:url" content="https://cristianheyne.xyz/">
-  <meta property="og:site_name" content="cristián heyne">
-  <meta property="og:image" content="https://cristianheyne.xyz/CH.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-
-  <!-- Twitter / X -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Cristián Heyne — sitio">
-  <meta name="twitter:description" content="cristián heyne. proyectos. process. . discos.">
-  <meta name="twitter:image" content="https://cristianheyne.xyz/CH.jpg">
-
-  <!-- Structured data -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Cristián Heyne",
-    "alternateName": ["Cristian Heyne", "Shogun", "Shogún"],
-    "url": "https://cristianheyne.xyz/",
-    "image": "https://cristianheyne.xyz/CH.jpg",
-    "jobTitle": ["Productor musical", "Músico"],
-    "birthDate": "1973-01-13",
-    "birthPlace": { "@type": "Place", "name": "Santiago de Chile" },
-    "nationality": "Chilean",
-    "description": "Productor musical chileno y músico. Creador de Shogun, Tormenta y Christianes. Productor de Javiera Mena, Gepe, Dënver, Alex Anwandter, Camila Moreno y Fernando Milagros, entre otros.",
-    "knowsAbout": ["producción musical", "música chilena", "pop chileno", "estrategia cultural", "consultoría para entretenimiento"],
-    "sameAs": [
-      "https://es.wikipedia.org/wiki/Cristi%C3%A1n_Heyne",
-      "https://www.instagram.com/shogu_n__/",
-      "https://open.spotify.com/intl-es/artist/4EskZedbeDSe1AqjyxASl2",
-      "https://processdata.cl/",
-      "https://www.art.online/"
-    ]
-  }
-  </script>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-
-  <style>
-    :root {
-      --bg: #ffffff;
-      --fg: #111111;
-      --accent: #ff0000;
-      --muted: #999999;
-      --line: #e0e0e0;
-      --row-pad: 1.1rem;
-      /* hero / grafo */
-      --hbg: #080808;
-      --hfg: #ffffff;
-      --haccent: #cc0000;
-      /* instrumento */
-      --ibg: #080808;
-      --ifg: #e0e0e0;
-      --iline: #141414;
-      --imuted: #333333;
-      --iactive: #0d0000;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      line-height: 1;
-      background: var(--hbg);
-    }
-
-    body.inst-mode { overflow: hidden; }
-
-    .snap { scroll-snap-align: start; }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; scroll-snap-type: none; }
-    }
-
-    .dot {
-      display: inline-block;
-      width: 5px;
-      height: 5px;
-      background: var(--accent);
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: transform 0.18s ease;
-      vertical-align: middle;
-    }
-    .dot:hover { transform: scale(1.6); }
-
-    /* ═══════════════════════════════════════════════════════════
-       HERO — grafo de fuerza a pantalla completa
-       ═══════════════════════════════════════════════════════════ */
-    #hero {
-      position: relative;
-      height: calc(100vh - 220px);
-      height: calc(100svh - 220px);
-      background: var(--hbg);
-      color: var(--hfg);
-      overflow: hidden;
-      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-      font-size: 11px;
-    }
-    #hero-scroll {
-      position: absolute;
-      inset: 0;
-      overflow-x: auto;
-      overflow-y: hidden;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-    #hero-scroll::-webkit-scrollbar { display: none; }
-    #hero-scroll svg { height: 100%; display: block; cursor: grab; }
-    #hero-scroll svg:active { cursor: grabbing; }
-
-    .hero-hint {
-      position: absolute;
-      top: 20px;
-      left: clamp(16px, 4vw, 32px);
-      font-size: 9px;
-      font-weight: 500;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: #555;
-      z-index: 15;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.5s ease;
-    }
-    .hero-hint.show { opacity: 1; }
-
-    #tip {
-      position: fixed; background: #111; border: 1px solid #2a2a2a;
-      padding: 12px 16px; pointer-events: none; opacity: 0;
-      transition: opacity 0.15s; z-index: 40; max-width: 260px; min-width: 160px;
-    }
-    #tip.vis { opacity: 1; }
-    .tip-artist { font-size: 15px; font-weight: 800; color: #fff; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 4px; }
-    .tip-title  { font-size: 14px; font-weight: 500; color: #fff; letter-spacing: -0.01em; line-height: 1.2; margin-bottom: 8px; }
-    .tip-meta   { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 4px; }
-    .tip-role   { font-size: 10px; font-weight: 400; color: #777; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.5; }
-
-    #overlay {
-      position: absolute; inset: 56px 0 64px 0;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 12px; z-index: 10; pointer-events: none;
-    }
-    .ov-dots { display: flex; gap: 5px; }
-    .ov-dot { width: 4px; height: 4px; background: var(--haccent); opacity: 0; animation: pulse 1.2s ease infinite; }
-    .ov-dot:nth-child(2){ animation-delay: 0.2s; }
-    .ov-dot:nth-child(3){ animation-delay: 0.4s; }
-    @keyframes pulse { 0%,100%{opacity:0} 50%{opacity:1} }
-    .ov-msg { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #333; }
-
-    /* ═══════════════════════════════════════════════════════════
-       SITE — el índice (claro, día/noche)
-       ═══════════════════════════════════════════════════════════ */
-    #site {
-      --bg: #000000;
-      --fg: #ffffff;
-      --line: #333333;
-      --muted: #8a8a8a;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-      font-size: 13px;
-      min-height: 100vh;
-    }
-
-    #site main {
-      padding: clamp(2rem, 6vw, 5rem);
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-    }
-
-    #site header { margin-bottom: clamp(1.2rem, 4vh, 2rem); }
-
-    h1.site-name {
-      margin: 0 0 clamp(1rem,3vh,2rem);
-      padding: 0;
-      font-size: clamp(44px, 11vw, 110px);
-      font-weight: 800;
-      letter-spacing: -0.05em;
-      text-transform: none;
-      display: flex;
-      align-items: center;
-      gap: clamp(10px,2vw,20px);
-      color: var(--fg);
-      line-height: 0.9;
-    }
-
-    h2.cat-label {
-      margin: 0;
-      padding: 0;
-      padding-top: 0.6em;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--fg);
-      line-height: 1;
-    }
-
-    .seo-only {
-      position: absolute;
-      width: 1px; height: 1px;
-      padding: 0; margin: -1px;
-      overflow: hidden;
-      clip: rect(0,0,0,0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    .table { display: flex; flex-direction: column; }
-
-    .group {
-      display: grid;
-      grid-template-columns: clamp(96px,16vw,180px) 1fr;
-      align-items: baseline;
-      border-top: 1.5px solid var(--line);
-      padding: clamp(1rem,2.5vh,1.6rem) 0;
-      gap: 1rem;
-      opacity: 0;
-      animation: reveal 0.5s ease forwards;
-    }
-
-    .group:last-child { border-bottom: 1.5px solid var(--line); }
-
-    .items-col { display: flex; flex-direction: column; gap: 0.35rem; }
-
-    .item {
-      text-decoration: none;
-      color: var(--fg);
-      display: inline-flex;
-      width: fit-content;
-      transition: color 0.2s ease, transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);
-    }
-
-    .item-name {
-      font-size: clamp(20px, 3vw, 32px);
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      line-height: 1.2;
-    }
-
-    .item:hover { color: var(--accent); transform: translateX(2px); }
-
-    #site footer {
-      margin-top: 1.8rem;
-      padding-top: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-    }
-
-    .visitor-box { display: flex; flex-direction: column; gap: 4px; }
-
-    .visitor-label {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .visitor-num {
-      font-size: clamp(34px, 6vw, 64px);
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      color: var(--fg);
-      line-height: 0.9;
-    }
-
-    .site-meta {
-      font-size: 10px;
-      text-align: right;
-      font-weight: 500;
-      line-height: 1.8;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 0;
-    }
-
-    .system-values {
-      margin-top: 1.8rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--line);
-      display: flex;
-      gap: 2rem;
-      flex-wrap: wrap;
-    }
-
-    .sys-val {
-      font-size: 9px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--line);
-      font-weight: 500;
-      line-height: 1.6;
-    }
-
-    .sys-val span { display: block; color: var(--muted); font-weight: 600; }
-
-    /* ── Sismos ── */
-    #sv-sismos {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      align-items: flex-end;
-    }
-
-    .sismo-row {
-      font-size: 9px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      font-weight: 500;
-      transition: color 0.6s ease;
-      line-height: 1.6;
-    }
-
-    .sismo-row.sismo-accent { color: var(--accent); }
-    .sismo-row.sismo-fg     { color: var(--muted); }
-    .sismo-row.sismo-muted  { color: var(--muted); }
-
-    .sismo-mag {
-      color: var(--fg);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }
-    .sismo-row.sismo-accent .sismo-mag { color: var(--accent); }
-
-    @keyframes sismo-settle {
-      0%   { letter-spacing: 0.18em; opacity: 0.4; }
-      60%  { letter-spacing: 0.06em; opacity: 1; }
-      100% { letter-spacing: 0.08em; opacity: 1; }
-    }
-
-    .sismo-new {
-      animation: sismo-settle 0.9s cubic-bezier(0.23, 1, 0.32, 1) 1;
-    }
-
-    @keyframes reveal {
-      from { opacity: 0; transform: translateY(6px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ── Glitch sísmico ── */
-    @keyframes glitch-seismic {
-      0%   { transform: translateX(0); }
-      8%   { transform: translateX(-1.5px); }
-      16%  { transform: translateX(1.2px); }
-      28%  { transform: translateX(-0.8px); }
-      40%  { transform: translateX(0.6px); }
-      55%  { transform: translateX(-0.3px); }
-      70%  { transform: translateX(0.2px); }
-      85%  { transform: translateX(-0.1px); }
-      100% { transform: translateX(0); }
-    }
-
-    .glitch-seismic {
-      animation: glitch-seismic 3s cubic-bezier(0.23, 1, 0.32, 1) forwards;
-    }
-
-    /* ── Glitch de transición de modo ── */
-    @keyframes glitch-mode {
-      0%   { opacity: 1;   transform: translateX(0)    skewX(0deg); }
-      12%  { opacity: 0.6; transform: translateX(2px)  skewX(-0.4deg); }
-      24%  { opacity: 1;   transform: translateX(-1px) skewX(0.2deg); }
-      38%  { opacity: 0.8; transform: translateX(0.5px) skewX(0deg); }
-      55%  { opacity: 1;   transform: translateX(-0.3px); }
-      100% { opacity: 1;   transform: translateX(0) skewX(0deg); }
-    }
-
-    .glitch-mode {
-      animation: glitch-mode 0.45s ease forwards;
-    }
-
-    /* ═══ CAPA INSTRUMENTO ═══ */
-    #layer {
-      position: fixed;
-      inset: 0;
-      background: var(--ibg);
-      color: var(--ifg);
-      z-index: 100;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.28s ease;
-      display: flex;
-      flex-direction: column;
-      font-size: 11px;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
-    }
-
-    body.inst-mode #layer { opacity: 1; pointer-events: all; }
-
-    .inst-wrap {
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      padding: clamp(1.5rem, 4vw, 3rem);
-    }
-
-    .inst-header {
-      flex-shrink: 0;
-      margin-bottom: 1.8rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .inst-name {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--imuted);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .inst-name-main { color: var(--ifg); }
-
-    .inst-active-id {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
-      min-width: 1ch;
-      text-align: right;
-    }
-
-    .inst-zones {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
-
-    .zone {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 70px 1fr 100px;
-      align-items: center;
-      border-top: 1px solid var(--iline);
-      cursor: crosshair;
-      background: transparent;
-      transition: background 0.25s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .zone:last-child { border-bottom: 1px solid var(--iline); }
-    .zone.active { background: var(--iactive); }
-
-    .zone-id {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      color: var(--imuted);
-      transition: color 0.15s ease;
-      pointer-events: none;
-    }
-
-    .zone.active .zone-id { color: var(--accent); }
-
-    .zone-area {
-      height: 100%;
-      position: relative;
-      pointer-events: none;
-    }
-
-    .v-line {
-      position: absolute;
-      width: 1px;
-      top: 0; bottom: 0;
-      background: var(--accent);
-      opacity: 0;
-      transition: opacity 0.1s;
-      pointer-events: none;
-    }
-
-    .zone:hover .v-line  { opacity: 0.2; }
-    .zone.active .v-line { opacity: 0.6; }
-
-    .zone-meta {
-      font-size: 9px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      text-align: right;
-      line-height: 1.9;
-      pointer-events: none;
-    }
-
-    .wave-type { color: var(--imuted); }
-    .rev-label { color: #1f1f1f; }
-    .zone.active .rev-label { color: #2a2a2a; }
-
-    #inst-scope {
-      flex-shrink: 0;
-      width: 100%;
-      height: 36px;
-      display: block;
-      margin: 1.4rem 0;
-    }
-
-    .inst-footer {
-      flex-shrink: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-    }
-
-    .readout { display: flex; flex-direction: column; gap: 5px; }
-
-    .readout-freq {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      color: var(--ifg);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .readout-sub {
-      font-size: 9px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--imuted);
-    }
-
-    .inst-meta {
-      font-size: 9px;
-      text-align: right;
-      font-weight: 500;
-      line-height: 1.9;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--imuted);
-    }
-
-    .inst-hint {
-      position: absolute;
-      bottom: clamp(1.5rem, 4vw, 3rem);
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 9px;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: #1e1e1e;
-      pointer-events: none;
-      transition: opacity 0.6s ease;
-      white-space: nowrap;
-    }
-
-    .inst-hint.gone { opacity: 0; }
-
-    @media (max-width: 600px) {
-      .group { grid-template-columns: 1fr; gap: 0.5rem; padding: 1rem 0; }
-      #site footer { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
-      .site-meta { text-align: left; align-items: flex-start; }
-      #sv-sismos { align-items: flex-start; }
-      .zone { grid-template-columns: 50px 1fr 80px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>cristián heyne</title>
+<meta name="description" content="cristián heyne. proyectos. process. discos.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://cristianheyne.xyz/">
+<meta name="google-site-verification" content="ZS6RnXbJx8DUiGagxtIGVts7-MyGjNp5JUSDsAVUbGs">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="profile">
+<meta property="og:locale" content="es_CL">
+<meta property="og:title" content="cristián heyne">
+<meta property="og:description" content="cristián heyne. proyectos. process. discos.">
+<meta property="og:url" content="https://cristianheyne.xyz/">
+<meta property="og:site_name" content="cristián heyne">
+<meta property="og:image" content="https://cristianheyne.xyz/CH.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="cristián heyne">
+<meta name="twitter:description" content="cristián heyne. proyectos. process. discos.">
+<meta name="twitter:image" content="https://cristianheyne.xyz/CH.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Cristián Heyne","alternateName":["Cristian Heyne","Shogun","Shogún"],"url":"https://cristianheyne.xyz/","image":"https://cristianheyne.xyz/CH.jpg","jobTitle":["Productor musical","Músico"],"birthDate":"1973-01-13","birthPlace":{"@type":"Place","name":"Santiago de Chile"},"nationality":"Chilean","description":"Productor musical chileno y músico. Creador de Shogun, Tormenta y Christianes. Productor de Javiera Mena, Gepe, Dënver, Alex Anwandter, Camila Moreno y Fernando Milagros, entre otros.","knowsAbout":["producción musical","música chilena","pop chileno","estrategia cultural","consultoría para entretenimiento"],"sameAs":["https://es.wikipedia.org/wiki/Cristi%C3%A1n_Heyne","https://www.instagram.com/shogu_n__/","https://open.spotify.com/intl-es/artist/4EskZedbeDSe1AqjyxASl2","https://processdata.cl/","https://www.art.online/"]}
+</script>
+<style>
+:root{--red:#ff1a1a;--dim:#8a8a8a;--pad:clamp(16px,2.6vw,36px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;overflow:hidden;
+  font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{position:fixed;inset:0}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none;cursor:crosshair;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#sismo{position:absolute;top:calc(62px + env(safe-area-inset-top));left:var(--pad);font-size:12px;font-weight:600;
+  color:var(--red);pointer-events:none;opacity:0;transition:opacity .8s;font-variant-numeric:tabular-nums}
+#sismo.on{opacity:1;transition-duration:.05s}
+#base{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + env(safe-area-inset-bottom));pointer-events:none}
+#disco{height:18px;font-size:14px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#disco i{font-style:normal;color:var(--dim)}
+h1{height:clamp(56px,11vw,150px);display:flex;align-items:center;white-space:nowrap;font-weight:800;
+  letter-spacing:-.05em;line-height:1;text-transform:lowercase;transform-origin:0 50%}
+nav{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;margin-top:6px}
+nav>*{pointer-events:auto;font-family:inherit;font-size:13px;font-weight:600;line-height:1;color:var(--dim);text-decoration:none;
+  background:none;border:0;padding:9px 0;cursor:pointer;transition:color .15s}
+nav>*:hover{color:#fff}
+nav>*:focus-visible,#c:focus-visible{outline:1px solid var(--red);outline-offset:2px}
+#son{margin-left:auto;color:#fff;display:flex;gap:8px;align-items:center}
+#son::before{content:'';width:7px;height:7px;background:var(--red)}
+#son[aria-pressed=true]::before{background:none;box-shadow:inset 0 0 0 1px var(--dim)}
+#son[aria-pressed=true]{color:var(--dim)}
+.seo{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:640px){nav{gap:0 16px}nav>*{padding:10px 0}#son{margin-left:0}}
+</style>
 </head>
 <body>
-
-<!-- ═══════════ HERO: grafo ═══════════ -->
-<section id="hero" class="snap">
-  <div id="hero-scroll">
-    <svg id="g"></svg>
-  </div>
-
-  <div class="hero-hint" id="hero-hint" aria-hidden="true">deslizar para los lados</div>
-
-  <div id="overlay">
-    <div class="ov-dots"><div class="ov-dot"></div><div class="ov-dot"></div><div class="ov-dot"></div></div>
-    <div class="ov-msg" id="ov-msg">cargando</div>
-  </div>
-</section>
-
-<!-- tooltip del grafo -->
-<div id="tip">
-  <div class="tip-artist" id="tip-artist"></div>
-  <div class="tip-title"  id="tip-title"></div>
-  <div class="tip-meta"   id="tip-meta"></div>
-  <div class="tip-role"   id="tip-role"></div>
+<canvas id="c" tabindex="0" role="application" aria-label="discografía. flechas para recorrer, enter para tocar"></canvas>
+<div id="sismo" aria-hidden="true"></div>
+<div id="base">
+  <div id="disco" aria-live="polite"></div>
+  <h1 id="n"><span id="nt">cristián heyne</span></h1>
+  <p class="seo">Cristián Heyne, periodista, músico, productor discográfico y consultor chileno. Shogun, Tormenta y Christianes. Fundador de Process, consultora de estrategia cultural. Ha producido discos de Javiera Mena, Gepe, Dënver, Alex Anwandter, Camila Moreno y Fernando Milagros, entre otros.</p>
+  <nav>
+    <a href="https://www.instagram.com/shogu_n__/" target="_blank" rel="noopener">shogun</a>
+    <a href="https://www.instagram.com/tormenta_tormenta/" target="_blank" rel="noopener">tormenta</a>
+    <a href="https://open.spotify.com/intl-es/artist/4EskZedbeDSe1AqjyxASl2" target="_blank" rel="noopener">christianes</a>
+    <a href="https://www.notion.so/342e603d505e80629d4cf51e05b90426?v=342e603d505e81fb91f7000c2ab1f636" target="_blank" rel="noopener">portafolio</a>
+    <a href="galleta.html">galleta</a>
+    <a href="miga.html">miga</a>
+    <a href="https://processdata.cl/" target="_blank" rel="noopener">process</a>
+    <a href="https://www.instagram.com/instalacion_onyx/" target="_blank" rel="noopener">ónyx</a>
+    <a href="mailto:cristianheyne@gmail.com">correo</a>
+    <button id="son" aria-pressed="false">sonido</button>
+  </nav>
 </div>
-
-<!-- ═══════════ SITE: índice ═══════════ -->
-<div id="site" class="snap">
-<main>
-  <header>
-    <h1 class="site-name" id="site-name-el">
-      cristián heyne
-    </h1>
-    <p class="seo-only">Cristián Heyne, periodista, músico, productor discográfico y consultor chileno. Shogun, Tormenta y Christianes. Fundador de Process, consultora de estrategia cultural, y de , estudio de entretenimiento. Ha producido discos de Javiera Mena, Gepe, Dënver, Alex Anwandter, Camila Moreno y Fernando Milagros, entre otros.</p>
-  </header>
-
-  <div class="table">
-
-    <div class="group" style="animation-delay:0.05s">
-      <h2 class="cat-label">música</h2>
-      <div class="items-col">
-        <a class="item" href="https://www.instagram.com/shogu_n__/" target="_blank" rel="noopener"><span class="item-name">shogun</span></a>
-        <a class="item" href="https://www.instagram.com/tormenta_tormenta/" target="_blank" rel="noopener"><span class="item-name">tormenta</span></a>
-        <a class="item" href="https://open.spotify.com/intl-es/artist/4EskZedbeDSe1AqjyxASl2" target="_blank" rel="noopener"><span class="item-name">christianes</span></a>
-      </div>
-    </div>
-
-    <div class="group" style="animation-delay:0.12s">
-      <h2 class="cat-label">producciones</h2>
-      <div class="items-col">
-        <a class="item" href="https://www.notion.so/342e603d505e80629d4cf51e05b90426?v=342e603d505e81fb91f7000c2ab1f636" target="_blank" rel="noopener"><span class="item-name">portafolio</span></a>
-      </div>
-    </div>
-
-    <div class="group" style="animation-delay:0.19s">
-      <h2 class="cat-label">plugins</h2>
-      <div class="items-col">
-        <a class="item" href="galleta.html"><span class="item-name">galleta</span></a>
-        <a class="item" href="miga.html"><span class="item-name">miga</span></a>
-      </div>
-    </div>
-
-    <div class="group" style="animation-delay:0.26s">
-      <h2 class="cat-label">más</h2>
-      <div class="items-col">
-        <a class="item" href="https://processdata.cl/" target="_blank" rel="noopener"><span class="item-name">processdata.cl</span></a>
-        <a class="item" href="https://www.instagram.com/instalacion_onyx/" target="_blank" rel="noopener"><span class="item-name">ónyx</span></a>
-      </div>
-    </div>
-
-    <div class="group" style="animation-delay:0.33s">
-      <div class="cat-label"></div>
-      <div class="items-col">
-        <a class="item" href="mailto:cristianheyne@gmail.com"><span class="item-name">cristianheyne@gmail.com</span></a>
-      </div>
-    </div>
-
-    <div class="group" style="animation-delay:0.40s">
-      <div class="cat-label"></div>
-      <div class="items-col">
-        <span class="item" id="grid-mode-trigger" style="cursor:pointer">
-          <span class="item-name">instrumento</span>
-        </span>
-      </div>
-    </div>
-
-  </div>
-
-  <footer>
-    <div class="visitor-box">
-      <span class="visitor-label">visitante</span>
-      <span class="visitor-num" id="visitor-num">——</span>
-    </div>
-    <div class="site-meta">
-      <span id="meta-ip"></span>
-      <span id="meta-loc"></span>
-      <span><span id="site-date">···</span> · <span id="site-time">00:00:00</span></span>
-      <div id="sv-sismos"></div>
-    </div>
-  </footer>
-
-  <div class="system-values">
-    <div class="sys-val">acento<span id="sv-accent">—</span></div>
-    <div class="sys-val">hora santiago<span id="sv-hour">—</span></div>
-    <div class="sys-val">espaciado<span id="sv-pad">—</span></div>
-    <div class="sys-val">fuente<span id="sv-font">—</span></div>
-  </div>
-</main>
-</div>
-
-<div id="layer" aria-hidden="true">
-  <div class="inst-wrap">
-
-    <header class="inst-header">
-      <div class="inst-name" id="inst-name-el">
-        instrumento
-        <span class="dot" id="inst-trigger"></span>
-        <span class="inst-name-main">cristián heyne</span>
-      </div>
-      <div class="inst-active-id" id="inst-active-id">—</div>
-    </header>
-
-    <div class="inst-zones" id="inst-zones"></div>
-
-    <canvas id="inst-scope"></canvas>
-
-    <footer class="inst-footer">
-      <div class="readout">
-        <div class="readout-freq" id="inst-r-freq">—— hz</div>
-        <div class="readout-sub" id="inst-r-wave">—</div>
-      </div>
-      <div class="inst-meta">
-        <span id="inst-time">00:00:00</span><br>
-        <span id="inst-date">···</span>
-      </div>
-    </footer>
-
-    <div class="inst-hint" id="inst-hint">mover para activar</div>
-
-  </div>
-</div>
-
-<!-- ════════════════════════════════════════════════════════════
-     GRAFO (hero) — adaptado de portafolio.html
-     ════════════════════════════════════════════════════════════ -->
 <script>
-const DC = { 1990:'#6655ee', 2000:'#ddaa00', 2010:'#2299ee', 2020:'#ee3333' };
-const CINE_COLOR = '#cc55ff';
-const T_IN = 280, T_OUT = 480;
-const FILL_BASE='40', FILL_HOVER='77', FILL_CLICK='bb', FILL_DIM='0c';
-const STR_BASE='99', STR_HOVER='dd', STR_CLICK='ff', STR_DIM='18';
-const LINE_BASE=0.65, LINE_HOVER=1, LINE_DIM=0.06;
-
-/* detección touch: en touch el tooltip se muestra/oculta en click, no en hover */
-const IS_TOUCH = window.matchMedia('(hover:none)').matches;
-
-function decOf(y){ return Math.floor((y||2000)/10)*10; }
-function dCol(y){ return DC[decOf(y)] || '#888'; }
-function isCine(d){ return (d.format||'').toLowerCase().includes('banda sonora'); }
-function isShogun(d){ return (d.artist||'').toLowerCase().trim()==='shogun'; }
-function nodeColor(d){ return isCine(d) ? CINE_COLOR : dCol(d.year); }
-function nodeR(d){
-  if (d.isHub) return 18;
-  const u=(d.format||'').toLowerCase();
-  let base = u.includes('lp')?8 : u.includes('ep')?7 : u.includes('single')?6 : (u.includes('remix')||u.includes('rework'))?6.5 : u.includes('banda sonora')?8 : 6;
-  return d.spotifyScore!=null ? base + (d.spotifyScore/100)*10 : base;
-}
-
-let mode='artista', activeArtist=null, sim=null, DATA=[], lastW=null;
-
-const svg = d3.select('#g');
-const defs = svg.append('defs');
-const flt = defs.append('filter').attr('id','shoGlow')
-  .attr('x','-80%').attr('y','-80%').attr('width','260%').attr('height','260%');
-flt.append('feGaussianBlur').attr('stdDeviation',2.6).attr('result','b');
-const fm = flt.append('feMerge');
-fm.append('feMergeNode').attr('in','b');
-fm.append('feMergeNode').attr('in','SourceGraphic');
-// magma: violeta oscuro fundido sobre negro crepuscular
-const mg = defs.append('radialGradient').attr('id','magma').attr('cx','0.5').attr('cy','0.5').attr('r','0.5');
-mg.append('stop').attr('offset','0%').attr('stop-color','#8a3ad6').attr('stop-opacity',0.5);
-mg.append('stop').attr('offset','38%').attr('stop-color','#43196e').attr('stop-opacity',0.5);
-mg.append('stop').attr('offset','72%').attr('stop-color','#1a0a2e').attr('stop-opacity',0.55);
-mg.append('stop').attr('offset','100%').attr('stop-color','#070310').attr('stop-opacity',0);
-const gRoot = svg.append('g');
-const gL = gRoot.append('g');
-const gN = gRoot.append('g');
-
-/* Fallback — SOLO MUESTRA.
-   En cristianheyne.xyz esto se reemplaza por la data viva de Notion via /api/portfolio.
-   Los artistas son los que ya aparecen en el structured data del sitio; las entradas
-   aquí son marcadores representativos para que el grafo renderice sin/antes de la API. */
-const SAMPLE = [
-  {id:'s1', artist:'shogun', title:'perro', year:2018, format:'LP', role:'compositor · productor', spotifyScore:62},
-  {id:'s2', artist:'shogun', title:'shogun', year:2009, format:'LP', role:'compositor · productor', spotifyScore:48},
-  {id:'s3', artist:'shogun', title:'taniko (kuraimokha rework)', year:2024, format:'remix', role:'obra original', spotifyScore:30},
-  {id:'t1', artist:'tormenta', title:'siempre estoy a punto de llorar', year:2021, format:'EP', role:'compositor · productor', spotifyScore:40},
-  {id:'t2', artist:'tormenta', title:'tormenta', year:2016, format:'LP', role:'compositor · productor', spotifyScore:44},
-  {id:'c1', artist:'christianes', title:'christianes', year:2003, format:'LP', role:'compositor · productor', spotifyScore:38},
-  {id:'jm1', artist:'javiera mena', title:'esquemas juveniles', year:2006, format:'LP', role:'producción', spotifyScore:78},
-  {id:'jm2', artist:'javiera mena', title:'mena', year:2010, format:'LP', role:'producción', spotifyScore:82},
-  {id:'jm3', artist:'javiera mena', title:'single', year:2014, format:'single', role:'producción', spotifyScore:70},
-  {id:'gp1', artist:'gepe', title:'gepinto', year:2007, format:'LP', role:'producción', spotifyScore:72},
-  {id:'gp2', artist:'gepe', title:'audiovisión', year:2010, format:'LP', role:'producción', spotifyScore:80},
-  {id:'dv1', artist:'dënver', title:'música, gramática, gimnasia', year:2010, format:'LP', role:'producción', spotifyScore:74},
-  {id:'dv2', artist:'dënver', title:'sangre cita', year:2008, format:'LP', role:'producción', spotifyScore:58},
-  {id:'aa1', artist:'alex anwandter', title:'rebeldes', year:2011, format:'LP', role:'producción', spotifyScore:68},
-  {id:'aa2', artist:'alex anwandter', title:'single', year:2013, format:'single', role:'producción', spotifyScore:55},
-  {id:'cm1', artist:'camila moreno', title:'almismotiempo', year:2012, format:'LP', role:'producción', spotifyScore:66},
-  {id:'cm2', artist:'camila moreno', title:'panal', year:2009, format:'LP', role:'producción', spotifyScore:52},
-  {id:'fm1', artist:'fernando milagros', title:'san sebastián', year:2011, format:'LP', role:'producción', spotifyScore:60},
-  {id:'fm2', artist:'fernando milagros', title:'eclipse', year:2013, format:'EP', role:'producción', spotifyScore:46},
-  {id:'dn1', artist:'disconegro', title:'disconegro', year:2000, format:'LP', role:'proyecto propio', spotifyScore:34},
-  {id:'bs1', artist:'varios', title:'banda sonora', year:2015, format:'banda sonora', role:'música original', spotifyScore:28},
-  {id:'bs2', artist:'varios', title:'banda sonora', year:2019, format:'banda sonora', role:'música original', spotifyScore:26},
-];
-
-async function load() {
-  try {
-    const r = await fetch('/api/portfolio');
-    if (!r.ok) throw new Error('no api');
-    const j = await r.json();
-    DATA = (j.entries && j.entries.length) ? j.entries : SAMPLE;
-  } catch(e) {
-    DATA = SAMPLE; // preview / offline
-  }
-  DATA = DATA.filter(d => !d.isHub); // sacamos los hubs de década (90s/00s/10s/20s) del grafo
-  document.getElementById('overlay').style.display = 'none';
-  render(mode);
-}
-
-function buildGraph(data) {
-  const nodes = data.map(d=>({...d, _wp: Math.random()*6.283, _ws: 0.8+Math.random()*0.9, _wa: 1.3+Math.random()*2.0}));
-  const links = [];
-  const g={};
-  nodes.forEach(n=>{ (g[n.artist]=g[n.artist]||[]).push(n); });
-  Object.values(g).forEach(arr=>{
-    const s=[...arr].sort((a,b)=>(a.year||0)-(b.year||0));
-    for(let i=0;i<s.length-1;i++) links.push({source:s[i].id,target:s[i+1].id,artist:s[i].artist});
+/* respaldo: copia real de /api/portfolio (22 dic 2026). artista|título|formato|año|rol */
+const COPIA=`Marineros|La esquina de los sueños rotos|Single|2026
+Solar|Mirage|EP|2024
+Ónyx|III - Pedropiedra|Instalación|2025|Producción
+Ónyx|II - Akriila|Instalación|2023|Producción
+Ónyx|I - Fernando Milagros|Instalación|2019|Producción
+Javiera Mena|La vida no es eterna|Single|2011
+Javiera Mena|Dicha feliz|Single|2007
+Camila Moreno|Lo Cierto (Drama OST)|Single|2010
+Nicole|Té para tres|Single|2012
+Pedropiedra|Perder ganar|Single|2018
+Javiera Mena|Je ne regrette rien|Single|2011
+Javiera Mena|Amiga mía|Single|2011
+Javiera Mena|Primeras composiciones|LP|2013|Mezcla y Producción ejecutiva
+Sebastián RIffo|Inner Lithophony|Single|2025|Artista y producción musical
+Muchos niveles|Superanfitrión|LP|2023|Producción ejecutiva
+Chini And The Technicians|Amor naif|Single|2016|Producción musical y mezcla
+La Ley|A veces (Rework)|Remix|2026
+Javiera Parra|Alacrán / Humedad(Remix)|Remix|2000
+Christianes|Marfil / Amapolas / Mientras nos sumergimos|Singles|1994|Artista
+Christianes|Sol|Single|1993|Artista
+Fernando Milagros|La marcha de las cadenas|Single|2016
+Los Tristes|Fantasmas|LP|2023
+Shirel|Otra mujer|Single|2023
+Pedropiedra|Tótem|LP|2024
+Adri Stuven|Azul (de mar)|LP|2024
+Me llamo Sebastián|Las Polillas / Hijos del peligro|Singles|2016
+Marineros|Torbellino|Single|2016
+Tololo|Pérdida Total|LP|2017
+Tololo|Carrusel|LP|2022
+Ves Tal Vez|Naturaleza|LP|2018
+Tourista|Colores Paganos|LP|2016
+Gepe|Ulyse|LP|2020
+Deborah De Corral|Nunca o Una Eternidad|LP|2011
+Marineros|Lo que siento|Single|2025
+Shirel|Candado|LP|2026
+Shogun|Perro|LP|2026|Artista y producción musical
+Fármacos|Cuarto|LP|2024
+Ignacio Gumucio|Besar y morder|LP|2025
+TVN|Pandamonkeys|Banda Sonora|2023|Compositor y producción musical
+Shogun|XXXXXXX, Canciones y cosas sin terminar|3LP|2024|Artista y producción musical
+Marineros|Al calor de un sol que acaba de morir|LP|2023
+Yorka|Chao|LP|2022
+Shirel|Cristal|LP|2022
+Tormenta|Te lloraría una tarde|EP|2022|Artista y producción musical
+Belencha|Belencha|LP|2021
+Kings of Convenience|Peace or Love|Single|2021
+Fármacos|Manual de una pérdida|LP|2021
+Camila Moreno|Rey|LP|2021|Producción ejecutiva
+Pedropiedra|Aló!|LP|2020
+Fernando Milagros|Serpiente|LP|2019
+Shogun|Solnegro / Tigrestrella / Relámpagos|LP|2019|Artista y producción musical
+Alberto Fuguet|Cola de mono|Banda Sonora|2018|Artista y producción musical
+André Ubilla|Derecho a progresar|Single|2018
+Gepe|Ciencia exacta|LP|2017
+Gepe|Folclor imaginario|LP|2018
+Tormenta|Primera parte|EP|2017|Artista y producción musical
+Camila Moreno|Mala madre|LP|2015
+Alberto Fuguet|Invierno|Banda Sonora|2015|Artista y producción musical
+Gepe|Estilo libre|LP|2015
+Shogun|Manjar / Hielo|Eps|2015|Artista y producción musical
+Marineros|O marineros|LP|2015
+Fernando Milagros|Nuevo sol|LP|2014
+Javiera Mena|Otra era|LP|2014
+Electrodomésticos|Se caiga el cielo|LP|2013
+Nicole|Panal|LP|2012
+Colombina Parra|Detrás del vidrio|LP|2013
+Camila Moreno|Panal|LP|2012
+Gepe|GP|LP|2012
+Andrés Wood / Miranda y Tobar|Violeta se fue a los cielos|Banda Sonora|2011|Artista
+Alex Anwandter|Rebeldes|LP|2011
+Cristian Jiménez|Bonsái|Banda Sonora|2011|Producción ejecutiva
+Fernando Milagros|San Sebastián|LP|2011|Colab / Producción
+Matías Lira|Drama|Banda sonora|2010|Artista y producción ejecutiva
+Dënver|Música, gramática, gimnasia|LP|2010
+Alberto Fuguet|Velódromo|Banda sonora|2010|Artista y producción musical
+Javiera Mena|Mena|LP|2010
+Gepe|Audiovisión|LP|2010
+Shogun|El brujo|LP|2010|Artista y producción musical
+Kudai|No te vayas / Disfraz (Remix)|Remix|2009|Singles
+Chancho en Piedra|Combo show|LP|2009
+G6|G6|LP|2009|LP
+Canal 13|El Blog de La Feña 2|LP|2009|Producción ejecutiva
+Canal 13|Corazón Rebelde (CRZ)|LP|2009|Producción ejecutiva
+Andrés Waissbluth|199 recetas para ser feliz|Banda Sonora|2008|Artista y producción musical
+Alberto Fuguet|2 horas|Banda Sonora|2008|Artista y producción musical
+Andrés Wood / Miranda y Tobar|La buena vida|Banda sonora|2008|Artista
+Kudai|Hoy Quiero (Remix)|Remix|2008
+Pánico|Illumination (Remix)|Remix|2008
+Kudai|Lejos de Aquí / Nada es Igual (Remixes)|Remix|2008
+Gepe|Las Piedras|Single|2008
+Valentina Fel|Valentina Fel|LP|2008|Prod. Ejecutiva
+Sergio Lagos|Concepción|LP|2008
+Canal 13|El Blog de La Feña|LP|2008|Producción ejecutiva
+Go|La habilidad|LP|2007
+Javiera Mena|Ausencia|Single|2007
+Gonzalo Yáñez|Maldigo del alto cielo|Single|2007
+Gonzalo Yáñez|Gonzalo Yáñez|EP|2007
+Javiera Mena|Hambre|Single|2007
+Sergio Lagos|S.O.L.O.|LP|2007
+Shogun|Shogun en vivo en Conejo|EP|2007|Artista y producción musical
+Canal 13|Huaiquimán y Tolosa|Música TV (Disco/BSO)|2006|-
+Shogun|Sesiones nocturnas|LP|2007|Artista y producción musical
+Alejandro Rojas|Papelucho|Banda sonora|2006|Banda Sonora
+Cathy Lean|Ultima Oportunidad|Single|2006
+Taxiboy|Antuco|Single|2006
+María José Quintanilla|Mi Corazón|LP|2006
+Shogun|Veneno / Error1 / Mermeladita|EP’s|2006|Artista y producción musical
+Pali|En Frecuencia|LP|2006
+Alberto Fuguet|Se arrienda|Banda sonora|2005|Banda Sonora
+Alberto Fuguet|Hormigas asesinas|Banda sonora|2005|Banda Sonora
+Shogun|Panorama neutral|Single|2005|Artista y producción musical
+Shogun|Departamentos vacíos|Colectivo / B.S.O|2005|Artista y producción musical
+Daniel Guerrero|Me Matas Corazón|LP|2005
+Javiera Mena|Esquemas Juveniles|LP|2006
+Delisse|El Peso del Dolor|LP|2005
+Canal 13 / Villa Dulce|Temporada 2005|Postproducción TV|2005|-
+Go|Diamante Romeo|LP|2005
+MEGA / Magi-K|Tema Central|Single / Música TV|2005
+Álvaro Robles|Crisálida|Banda sonora|2004|Banda Sonora
+Andrés Wood / Miranda y Tobar|Machuca|Banda sonora|2004|Banda Sonora
+Monik|Sé Sincera (Remix)|Remix|2004
+Villa Dulce|Villancicos|LP|2004|Composición y Producción musical
+Villa Dulce|Banda Sonora|LP|2004|Composición y Producción musical
+Luis Jara|Mi Destino En Vivo|LP|2004|LP
+MEGA / BKN|Tema Central|Single|2004
+Shogun|La rata|LP|2004|Artista y producción musical
+Pali|Electrocardiograma|LP|2003
+Malcorazón|Abismo|LP|2003
+Hernán y La Marioneta|La Marioneta|LP|2003
+Anita Alvarado|El Nico (Remix)|Remix|2003
+Johanna Rezzio|Algo más|EP|2003
+Operación Triunfo|Tema Central|Single|2003
+Luis Jara|Mi Destino|LP|2003
+Andrés Waissbluth|Los debutantes|Banda sonora|2002|Banda Sonora
+Gufi|Historias de la Calle|LP|2002
+Enrique Iglesias|Escapar (Remix)|Remix|2002
+Álvaro Robles|Huevo negro|Banda sonora|2001|Banda Sonora
+Supernova|Retráctate|LP|2001
+Pánico|Telepathic Sonora|LP|2001
+Shogun|Xyx|EP|2001|Artista y producción musical
+Álvaro Robles|El sueño del caracol|Banda sonora|2000|Banda Sonora
+Stereo 3|Partir de cero|LP|2000
+Pánico|Quien mató a Marilyn|Single|2000
+La Ley|Que no destrocen tu vida|Single|2000
+Cuerpos Pintados|7 Tracks|EP|2000|Artista y producción musical
+Javiera Parra y Los Imposibles|Fiesta (Remix)|Remix|2000
+Supernova|Maldito Amor Remixes|Remix|2000
+TVN / Santo Ladrón|Canción central|Single|2000
+Glup!|Welcome Polinesia|LP|2000
+Supernova|Supernova|LP|1999
+Javiera Parra y Los Imposibles|A Color|LP|1999
+Javiera Parra y Los Imposibles|Tributo a Sandro|Single|1999
+Pánico|Rayo al ojo (remixes)|Remix|1999
+Glup!|Quiero que me quieran|Single|1999
+Glup!|1999|LP|1998
+Shogun|Alma|LP|1999|Artista y producción musical
+Beto Cuevas|Tributo a Pablo Neruda|Single|1998
+Hombre de la Atlántida|Pulsos|LP|1998|Mezcla
+Venus|Dolor de Fin de Siglo|LP|1998
+Venus|Last Call|Single|1997
+Pánico|Ramuntcho Matta|Single|1998
+Shogun|13|LP|1998|Artista y producción musical
+Shogun|Demonio|LP|1998|Artista y producción musical
+Carlos Cabezas|El Resplandor|LP|1997|Colaboración
+Rever|Despegar|Single|1997
+Luna In Caelo|Aquellos desgarradores gritos llamados silencio|LP|1997
+Justine|En el jardín|Single|1997
+The Son of Kalki|-|3LP|1997|Producción ejecutiva
+Shogun|Solnegro (1996-1997)|LP|2017|Artista y producción musical
+Shogun|Encuentros cercanos (compilado)|LP|1995|Artista y producción musical
+Shogun|Disconegro|LP|1996|Artista y producción musical
+Christianes|Ultrasol|LP|1995|Artista y producción musical
+Shogun|Fuego, el aumento (1994-2001)|4LP|2002|Artista y producción musical`;
+/* respaldo: sismos reales USGS. tiempo|lat|lon|prof|mag|lugar */
+const SISMOS=`2026-12-22T05:42:50Z|-38.9123|-73.5616|34.9|4.9|Carahue
+2026-12-22T04:39:42Z|-20.6323|-69.5121|57.2|3.4|La Tirana
+2026-12-22T02:20:41Z|-38.8972|-73.7341|32.1|4.5|Carahue
+2026-12-21T13:45:04Z|-37.4066|-74.1972|10|4.1|Lebu
+2026-12-21T13:35:09Z|-37.349|-74.202|10|4.2|Lebu
+2026-12-20T20:42:27Z|-21.2464|-67.3412|188|4.3|Ollagüe
+2026-12-19T14:38:21Z|-32.2451|-71.8391|35.5|4.2|La Ligua
+2026-12-18T10:29:22Z|-23.1834|-67.831|119.6|4.5|San Pedro de Atacama`;
+ 
+/* ───── perillas ───── */
+const CFG={
+  semana:80,            // segundos que demora en pasar una semana de sismos
+  fuerza:1.6,            // cuánto se deforma todo
+  velocidad:330,        // px/s del frente de onda
+  raiz:73.42,           // re2
+  escala:[0,2,3,7,10],  // grados
+};
+ 
+const $=i=>document.getElementById(i), cv=$('c'), g=cv.getContext('2d');
+const QUIET=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rnd=s=>(hash(s+'~')%9973)/9973;
+let W=0,H=0,D=1,N=[],L=[],hilos={},waves=[],quakes=[],active=null,now=0,vertical=false;
+ 
+/* ───── datos ───── */
+function preparar(rows){
+  N=rows.filter(d=>!d.isHub&&d.artist&&d.year).map((d,i)=>{
+    const f=(d.format||'').toLowerCase(),a=d.artist.trim();
+    return{i,a,k:a.toLowerCase(),t:d.title||'',f:d.format||'',y:+d.year,rol:d.role||'',
+      sho:a.toLowerCase()==='shogun',cine:/banda sonora|b\.s\.o|bso/.test(f),inst:/instal/.test(f),
+      r:/lp/.test(f)?4.6:/banda/.test(f)?4.6:/ep/.test(f)?3.6:2.8,
+      lit:0,red:0,x:0,y0:0,px:0,py:0,s:rnd(a+d.title+i)}
   });
-  const cine=nodes.filter(n=>isCine(n));
-  for(let i=0;i<cine.length-1;i++) links.push({source:cine[i].id,target:cine[i+1].id,isCine:true,strength:0.12});
-  return {nodes,links};
+  N.sort((a,b)=>a.y-b.y||a.s-b.s);N.forEach((n,i)=>n.i=i);
+  hilos={};N.forEach(n=>(hilos[n.k]=hilos[n.k]||[]).push(n));
+  L=[];for(const k in hilos)for(let i=1;i<hilos[k].length;i++)L.push([hilos[k][i-1],hilos[k][i]]);
+  acomodar();
 }
-
-function updateHeroHint() {
-  const scrollEl = document.getElementById('hero-scroll');
-  const hint = document.getElementById('hero-hint');
-  if (!scrollEl || !hint) return;
-  const scrollable = scrollEl.scrollWidth - scrollEl.clientWidth > 4;
-  hint.classList.toggle('show', scrollable);
-}
-
-function render(m) {
-  const heroEl=document.getElementById('hero');
-  const containerW=heroEl.clientWidth;
-  const H=heroEl.clientHeight;
-  const W=Math.max(containerW, 1100); // ancho virtual: en celular el grafo respira igual y se navega con scroll
-  lastW = containerW;
-  svg.style('width', W+'px');
-  const scrollEl=document.getElementById('hero-scroll');
-  if (scrollEl) scrollEl.scrollLeft = Math.max(0, (W - containerW) / 2);
-  updateHeroHint();
-  const {nodes,links}=buildGraph(DATA);
-  nodes.forEach(n => { // parten ya cerca del centro: nada que migrar, solo acomodarse
-    n.x = W/2 + (Math.random()-0.5) * 480;
-    n.y = H/2 + (Math.random()-0.5) * 320;
-  });
-
-  if(sim) sim.stop();
-  gL.selectAll('*').remove();
-  gN.selectAll('*').remove();
-
-  const lSel=gL.selectAll('line').data(links).join('line')
-    .attr('stroke','#222')
-    .attr('stroke-width',d=>d.isCine?0.6:1)
-    .attr('stroke-opacity',LINE_BASE);
-
-  const nSel=gN.selectAll('g').data(nodes,d=>d.id).join('g')
-    .style('cursor',d=>d.isHub?'default':'pointer');
-
-  nSel.append('circle')
-    .attr('r',d=>nodeR(d))
-    .attr('fill',d=>d.isHub?'transparent':nodeColor(d)+FILL_BASE)
-    .attr('stroke',d=>d.isHub?dCol(d.year)+'77':nodeColor(d)+STR_BASE)
-    .attr('stroke-width',1.5)
-    .attr('stroke-dasharray',d=>d.isHub?'3 2':'none');
-
-  // seña interior — magma: luminosidad oscura violeta dentro de los nodos shogun
-  nSel.filter(d=>isShogun(d)).append('circle')
-    .attr('class','sho-core')
-    .attr('r',d=>nodeR(d)*0.78)
-    .attr('fill','url(#magma)')
-    .attr('filter','url(#shoGlow)')
-    .attr('opacity',0.85)
-    .attr('pointer-events','none');
-
-  nSel.filter(d=>d.isHub).append('text')
-    .text(d=>d.title)
-    .attr('text-anchor','middle').attr('dy','0.35em')
-    .attr('fill',d=>dCol(d.year))
-    .attr('font-size','9px').attr('font-weight','700').attr('letter-spacing','0.1em')
-    .attr('pointer-events','none');
-
-  // área de toque invisible y más grande que el círculo visible — el dedo no necesita precisión de mouse
-  nSel.filter(d=>!d.isHub).append('circle')
-    .attr('r',d=>nodeR(d)+12)
-    .attr('fill','transparent');
-
-  nSel.filter(d=>!d.isHub)
-    .on('click',(e,d)=>{
-      e.stopPropagation();
-      // toggle: si el nodo ya estaba activo, lo apaga y oculta el tip; si no, lo enciende y muestra el tip
-      if (activeArtist === d.artist) {
-        activeArtist = null;
-        hideTip();
-      } else {
-        activeArtist = d.artist;
-        showTip(e, d);
+/* el tiempo corre por el eje largo; cada artista es un hilo */
+function acomodar(){
+  if(!N.length||!W)return;
+  vertical=H>W;
+  const pad=parseFloat(getComputedStyle($('base')).left)+8;
+  const box={x0:pad,x1:W-pad,y0:96,y1:$('base').offsetTop-26};
+  const bw=box.x1-box.x0,bh=box.y1-box.y0,y0=N[0].y,y1=N[N.length-1].y||y0+1;
+  const ks=Object.keys(hilos).sort((a,b)=>hilos[b].length-hilos[a].length||(a<b?-1:1));
+  const lane={};let q=0.5;ks.forEach(k=>{if(k==='shogun')lane[k]=.5;else{q=(q+.61803)%1;lane[k]=.03+q*.94}});
+  const P=N.map((n,i)=>{
+    const t=.5*(n.y-y0)/(y1-y0||1)+.5*i/(N.length-1);
+    const c=clamp(lane[n.k]+(n.s-.5)*.16,0,1);
+    return vertical?[box.x0+c*bw,box.y0+t*bh]:[box.x0+t*bw,box.y0+c*bh]});
+  const T=P.map(p=>p.slice()),md=clamp(Math.sqrt(bw*bh/N.length)*.62,9,34);
+  for(let it=0;it<180;it++){
+    for(let i=0;i<P.length;i++){
+      P[i][0]+=(T[i][0]-P[i][0])*.03;P[i][1]+=(T[i][1]-P[i][1])*.03;
+      for(let j=i+1;j<P.length;j++){
+        const dx=P[j][0]-P[i][0],dy=P[j][1]-P[i][1],d=Math.hypot(dx,dy)||.01;
+        if(d<md){const m=(md-d)/d*.25;P[i][0]-=dx*m;P[i][1]-=dy*m;P[j][0]+=dx*m;P[j][1]+=dy*m}
       }
-      applyHL(T_IN);
-    })
-    .on('mouseenter',(e,d)=>{ if(!IS_TOUCH){ showTip(e,d); activeArtist=d.artist; applyHL(T_IN); } })
-    .on('mousemove',(e)=>{ if(!IS_TOUCH) moveTip(e); })
-    .on('mouseleave',()=>{ if(!IS_TOUCH){ hideTip(); activeArtist=null; applyHL(T_OUT); } })
-    .call(d3.drag()
-      .filter(e=>!e.touches) // arrastrar nodo solo con mouse; en touch el dedo es para tap o para deslizar el lienzo
-      .on('start',(e,d)=>{ if(!e.active) sim.alphaTarget(0.12).restart(); d.fx=d.x;d.fy=d.y; })
-      .on('drag', (e,d)=>{ d.fx=e.x;d.fy=e.y; })
-      .on('end',  (e,d)=>{ if(!e.active) sim.alphaTarget(0.012); d.fx=null;d.fy=null; })
-    );
-
-  function drawTick() {
-    const ts = Date.now()/1000;
-    const wx = n => Math.cos(ts*n._ws + n._wp) * n._wa;
-    const wy = n => Math.sin(ts*n._ws*1.27 + n._wp) * n._wa;
-    lSel.attr('x1',d=>d.source.x+wx(d.source)).attr('y1',d=>d.source.y+wy(d.source))
-        .attr('x2',d=>d.target.x+wx(d.target)).attr('y2',d=>d.target.y+wy(d.target));
-    nSel.attr('transform',d=>`translate(${d.x+wx(d)},${d.y+wy(d)})`);
+      P[i][0]=clamp(P[i][0],box.x0,box.x1);P[i][1]=clamp(P[i][1],box.y0,box.y1);
+    }
   }
-
-  sim=d3.forceSimulation(nodes)
-    .alphaMin(0).alphaDecay(0.01).velocityDecay(0.6)
-    .force('link',d3.forceLink(links).id(d=>d.id)
-      .distance(d=>d.isCine?40:55)
-      .strength(d=>d.strength||0.5))
-    .force('charge',d3.forceManyBody().strength(-130).distanceMax(320))
-    .force('x',d3.forceX(W/2).strength(0.012))
-    .force('y',d3.forceY(H/2).strength(0.05))
-    .force('collision',d3.forceCollide(d=>nodeR(d)+6).iterations(3))
-    .stop();
-
-  for (let i=0;i<300;i++) sim.tick(); // adelanta la física en silencio: nadie ve este proceso
-  drawTick(); // pinta directamente el estado ya asentado, sin esperar el primer tick automático
-
-  sim.on('tick', drawTick);
-  sim.alphaTarget(0.012).restart(); // sigue latiendo: cada nodo conserva un leve movimiento propio
+  N.forEach((n,i)=>{n.x=n.px=P[i][0];n.y0=n.py=P[i][1]});
+  CAJA=box;
 }
-
-function applyHL(dur) {
-  const artist=activeArtist, ease=d3.easeCubicOut;
-  gN.selectAll('g').each(function(d){
-    if(d.isHub) return;
-    const c=nodeColor(d), same=artist&&d.artist===artist;
-    let fill,stroke,r;
-    if(!artist){ fill=c+FILL_BASE; stroke=c+STR_BASE; r=nodeR(d); }
-    else if(same){ fill=c+FILL_HOVER; stroke=c+STR_HOVER; r=nodeR(d)+1; }
-    else { fill=c+FILL_DIM; stroke=c+STR_DIM; r=nodeR(d); }
-    d3.select(this).select('circle').transition().duration(dur).ease(ease).attr('fill',fill).attr('stroke',stroke).attr('r',r);
-  });
-  gL.selectAll('line').each(function(d){
-    const same=artist&&d.artist===artist;
-    d3.select(this).transition().duration(dur).ease(ease)
-      .attr('stroke',same?'#777':'#1e1e1e')
-      .attr('stroke-opacity',!artist?LINE_BASE:same?LINE_HOVER:LINE_DIM);
-  });
+let CAJA={x0:0,x1:1,y0:0,y1:1};
+ 
+/* ───── ondas ───── */
+/* chile estirado sobre la pantalla: norte arriba, sur abajo */
+const epi=q=>[clamp((q.lon+76)/10,0,1)*W, CAJA.y0+clamp((-17-q.lat)/27,0,1)*(CAJA.y1-CAJA.y0)];
+function temblar(q,vol=1){
+  const[x,y]=epi(q),m=q.mag;
+  const w={x,y,t:now,q,
+    amp:Math.min(60,2.2*Math.pow(2.35,m-3))*CFG.fuerza*(QUIET?0:1)*(W<640?.75:1),
+    lam:46+q.dep*.55, dec:130+m*28, far:Math.hypot(W,H), hits:[]};
+  const cuantos=Math.round(clamp(4+(m-3)*8,3,30));
+  const pool=N.map(n=>({n,d:Math.hypot(n.x-x,n.y0-y)}));
+  for(let i=0;i<cuantos&&pool.length;i++){
+    const j=Math.floor(Math.pow(Math.random(),1.5)*pool.length);w.hits.push(pool.splice(j,1)[0])}
+  w.hits.sort((a,b)=>a.d-b.d);
+  waves.push(w);if(waves.length>5)waves.shift();
+  bajo(m,q.dep,vol);
+  const s=$('sismo');s.textContent=`${m.toFixed(1)}  ${q.lugar.toLowerCase()}  ${Math.round(q.dep)} km  hace ${hace(q.t)}`;
+  s.classList.add('on');clearTimeout(temblar.t);temblar.t=setTimeout(()=>s.classList.remove('on'),4200);
 }
-
-const tip=document.getElementById('tip');
-function showTip(e,d){
-  const c=nodeColor(d);
-  document.getElementById('tip-artist').textContent=d.artist||'—';
-  document.getElementById('tip-title').textContent=d.title||'—';
-  document.getElementById('tip-meta').style.color=c;
-  document.getElementById('tip-meta').textContent=[d.year,d.format].filter(Boolean).join(' · ');
-  document.getElementById('tip-role').textContent=d.role||'';
-  tip.classList.add('vis'); moveTip(e);
+function hace(t){const h=(Date.now()-t)/36e5;return h<1?Math.max(0,Math.round(h*60))+' min':h<24?Math.round(h)+' h':Math.round(h/24)+' d'}
+const o=[0,0];
+function campo(x,y){
+  o[0]=o[1]=0;
+  for(const w of waves){
+    const dx=x-w.x,dy=y-w.y,d=Math.hypot(dx,dy)||1,u=(now-w.t)*CFG.velocidad-d;
+    if(u<=0||u>w.dec*6)continue;
+    const a=w.amp*Math.exp(-u/w.dec)*Math.min(1,u/18)*Math.sin(u/w.lam*6.283)/(1+d/700);
+    o[0]+=(dx/d*.45-dy/d*.9)*a;o[1]+=(dy/d*.45+dx/d*.9)*a;
+  }
+  return o;
 }
-function moveTip(e){
-  // en touch el tooltip sube más para no quedar tapado por el dedo;
-  // además protegemos también el borde izquierdo, no solo el derecho.
-  const offY = IS_TOUCH ? -90 : -10;
-  const left = Math.max(8, Math.min(e.clientX + 16, innerWidth - 270));
-  const top  = Math.max(54, e.clientY + offY);
-  tip.style.left = left + 'px';
-  tip.style.top  = top  + 'px';
+ 
+/* ───── dibujo ───── */
+const TOP=46;let cabeza=0,ultimo=0;
+function cuadro(ms){
+  requestAnimationFrame(cuadro);
+  const t=ms/1000,dt=Math.min(.05,t-ultimo);ultimo=t;now+=dt;
+  avanzar(dt);
+  for(const w of waves){
+    const f=(now-w.t)*CFG.velocidad;
+    while(w.hits.length&&w.hits[0].d<=f){const h=w.hits.shift();h.n.lit=1;h.n.red=1;
+      nota(h.n,.5*clamp((w.q.mag-1.5)/3.5,.2,1)/(1+h.d/900))}
+  }
+  waves=waves.filter(w=>(now-w.t)*CFG.velocidad<w.far+w.dec*6);
+  g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
+  for(const n of N){
+    const c=campo(n.x,n.y0);
+    n.px=n.x+c[0]+Math.sin(now*.5+n.s*40)*.7;n.py=n.y0+c[1]+Math.cos(now*.43+n.s*70)*.7;
+    n.lit*=Math.exp(-dt*1.9);if(n.lit<.01)n.red=0;
+  }
+  /* hilos */
+  for(const[a,b]of L){
+    const on=active&&a.k===active.k,sh=a.sho;
+    const l=Math.max(a.lit,b.lit);
+    g.strokeStyle=on?(sh?'#a06bff':'#fff'):sh?`rgba(130,80,230,${active?.18:.6})`:`rgba(255,255,255,${active?.07:.26+l*.3})`;
+    g.lineWidth=on?1.4:sh?1.1:.8;
+    const dx=b.x-a.x,dy=b.y0-a.y0,k=waves.length?clamp(Math.hypot(dx,dy)/12|0,1,60):1;
+    g.beginPath();g.moveTo(a.px,a.py);
+    for(let i=1;i<k;i++){const x=a.x+dx*i/k,y=a.y0+dy*i/k,c=campo(x,y);g.lineTo(x+c[0],y+c[1])}
+    g.lineTo(b.px,b.py);g.stroke();
+  }
+  /* discos */
+  for(const n of N){
+    const same=active&&n.k===active.k,r=n.r*(W<640?.85:1)*(1+n.lit*1.3)*(n===active?1.7:1);
+    let al=active?(same?1:.2):.82;al=Math.max(al,n.lit);
+    const col=n.red&&n.lit>.04&&!same?`255,${26+(1-n.lit)*200|0},${26+(1-n.lit)*200|0}`:n.sho?'150,96,255':'255,255,255';
+    g.fillStyle=g.strokeStyle=`rgba(${col},${al})`;g.lineWidth=1.3;
+    g.beginPath();
+    if(n.inst)g.rect(n.px-r,n.py-r,r*2,r*2);else g.arc(n.px,n.py,r,0,6.2832);
+    if(n.cine){g.fillStyle='#000';g.fill();g.stroke()}else g.fill();
+  }
+  tira();
+  const nb=$('n'),c=campo(W*.3,H-120);nb.style.transform=waves.length?`translate(${c[0].toFixed(2)}px,${c[1].toFixed(2)}px) skewX(${(c[0]*.25).toFixed(2)}deg)`:'';
 }
-function hideTip(){ tip.classList.remove('vis'); }
-
-/* magma — la luminosidad violeta oscura de shogun late lento, como lava */
-function pulseShogun(){
-  requestAnimationFrame(pulseShogun);
-  const now = Date.now();
-  const t = (Math.sin(now/1100) + Math.sin(now/1700)*0.4 + 1.4)/2.8; // 0..1 irregular
-  gN.selectAll('circle.sho-core')
-    .attr('opacity', 0.6 + t*0.35)                 // 0.60 .. 0.95
-    .attr('r', d => nodeR(d) * (0.70 + t*0.16));    // respira como magma
+/* la semana, arriba */
+const SEM=7*864e5;let desde=Date.now()-SEM;
+const xt=t=>CAJA.x0+(t-desde)/SEM*(CAJA.x1-CAJA.x0);
+function tira(){
+  if(!quakes.length)return;
+  const y=TOP/2+6;
+  g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(CAJA.x0,y);g.lineTo(CAJA.x1,y);g.stroke();
+  for(const q of quakes){const h=2+Math.pow(clamp(q.mag-2,0.3,6),1.6)*2.2,x=xt(q.t);
+    const d=Math.max(0,1-(now-(q.son||-9))/2.5);
+    g.strokeStyle=`rgba(255,26,26,${.6+.4*d})`;g.lineWidth=1.5+d*2;
+    g.beginPath();g.moveTo(x,y-Math.min(h,18));g.lineTo(x,y+Math.min(h,18));g.stroke()}
+  if(!QUIET){const x=CAJA.x0+cabeza*(CAJA.x1-CAJA.x0);g.fillStyle='#fff';g.fillRect(x-.75,y-7,1.5,14)}
 }
-pulseShogun();
-
-// tap en el fondo: limpiar estado activo y ocultar tooltip
-svg.on('click',()=>{ activeArtist=null; hideTip(); applyHL(T_OUT); });
-window.addEventListener('resize',()=>{
-  if(!DATA.length) return;
-  const w = document.getElementById('hero').clientWidth;
-  if (lastW !== null && Math.abs(w - lastW) < 4) return; // solo cambió el alto (barra del navegador), no reconstruir
-  render(mode);
+function avanzar(dt){
+  if(!quakes.length||QUIET)return;
+  const p=cabeza;cabeza+=dt/CFG.semana;
+  for(const q of quakes){const f=(q.t-desde)/SEM;if(f>p&&f<=cabeza){q.son=now;temblar(q)}}
+  if(cabeza>=1)cabeza=0;
+}
+ 
+/* ───── sonido ───── */
+let A=null,out,wet,vivas=0,mudo=true,ruido;
+function encender(){
+  if(!A){
+    A=new(window.AudioContext||window.webkitAudioContext)();
+    const comp=A.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=5;comp.release.value=.3;
+    out=A.createGain();out.gain.value=.0001;out.connect(comp);comp.connect(A.destination);
+    const len=A.sampleRate*5.5|0,ir=A.createBuffer(2,len,A.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;
+      for(let i=0;i<len;i++){const e=i/len,k=.55*Math.pow(1-e,2)+.03;lp+=((Math.random()*2-1)-lp)*k;d[i]=lp*Math.pow(1-e,2.6)}}
+    const cv=A.createConvolver();cv.buffer=ir;wet=A.createGain();wet.gain.value=.55;wet.connect(cv);cv.connect(out);
+    ruido=A.createBuffer(1,A.sampleRate*4,A.sampleRate);const r=ruido.getChannelData(0);for(let i=0;i<r.length;i++)r[i]=Math.random()*2-1;
+  }
+  A.resume();mudo=false;out.gain.setTargetAtTime(.8,A.currentTime,.08);
+  $('son').textContent='silencio';$('son').setAttribute('aria-pressed','true');
+}
+function callar(){mudo=true;if(A)out.gain.setTargetAtTime(.0001,A.currentTime,.12);
+  $('son').textContent='sonido';$('son').setAttribute('aria-pressed','false')}
+/* el año es la altura; el artista, el timbre */
+function hz(n){const p=clamp(Math.floor((n.y-1993)/2),0,24),e=CFG.escala,h=hash(n.k);
+  return CFG.raiz*Math.pow(2,Math.floor(p/e.length)+e[p%e.length]/12+(n.sho?-1:h%3===0?1:0))}
+function nota(n,v=.6,en=0){
+  if(!A||mudo||vivas>34)return;
+  const t=A.currentTime+en,f=hz(n),h=hash(n.k),lp=/lp/i.test(n.f);
+  const at=n.cine?.7:n.sho?.03:.004+(h>>5)%4*.012, du=(n.cine?4.5:lp?2.8:1.3)*(n.sho?1.5:1);
+  const e=A.createGain(),pan=A.createStereoPanner();pan.pan.value=clamp(n.x/W*1.6-.8,-1,1);
+  e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(v*.26*Math.min(1,Math.sqrt(260/f)+.25),t+at);
+  e.gain.exponentialRampToValueAtTime(.0001,t+at+du);
+  e.connect(pan);pan.connect(out);pan.connect(wet);
+  const oscs=[];
+  if(n.sho){ /* shogun: dientes de sierra, desafinado, abajo */
+    const lpf=A.createBiquadFilter();lpf.type='lowpass';lpf.Q.value=7;
+    lpf.frequency.setValueAtTime(f*9,t);lpf.frequency.exponentialRampToValueAtTime(f*1.4,t+du*.7);
+    const sh=A.createWaveShaper(),c=new Float32Array(257);for(let i=0;i<257;i++)c[i]=Math.tanh((i/128-1)*3);sh.curve=c;
+    for(const dt of[-11,0,13]){const s=A.createOscillator();s.type='sawtooth';s.frequency.value=f;s.detune.value=dt;
+      const k=A.createGain();k.gain.value=.3;s.connect(k);k.connect(lpf);oscs.push(s)}
+    lpf.connect(sh);sh.connect(e);
+  }else{ /* fm de dos operadores, una por artista */
+    const c=A.createOscillator(),m=A.createOscillator(),mg=A.createGain();
+    m.frequency.value=f*[1,2,3,1.414,.5,3.5,5,2.76][h%8];c.frequency.value=f;c.detune.value=(h>>9)%13-6;
+    const ix=f*(.4+(h>>13)%8*.42);mg.gain.setValueAtTime(ix,t);mg.gain.exponentialRampToValueAtTime(ix*.04+.01,t+at+du*(n.cine?.9:.35));
+    m.connect(mg);mg.connect(c.frequency);c.connect(e);oscs.push(c,m);
+  }
+  vivas++;oscs.forEach(s=>{s.start(t);s.stop(t+at+du+.05)});
+  oscs[0].onended=()=>{vivas--;e.disconnect();pan.disconnect()};
+}
+function bajo(m,dep,v){
+  if(!A||mudo)return;
+  const t=A.currentTime,du=1.2+(m-2)*1.3,s=A.createBufferSource(),f=A.createBiquadFilter(),e=A.createGain();
+  s.buffer=ruido;s.loop=true;f.type='lowpass';f.Q.value=3;
+  f.frequency.setValueAtTime(clamp(190-dep*.5,60,190),t);f.frequency.exponentialRampToValueAtTime(38,t+du);
+  const pk=clamp((m-2)*.17,.06,.8)*v;
+  e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(pk,t+.12);e.gain.exponentialRampToValueAtTime(.0001,t+du);
+  s.connect(f);f.connect(e);e.connect(out);s.start(t);s.stop(t+du+.1);
+}
+/* un hilo completo, del primer disco al último */
+let turno=0;
+function hilo(n){
+  const id=++turno,hs=hilos[n.k];let t=0;
+  hs.forEach((d,i)=>{if(i)t+=clamp((d.y-hs[i-1].y)*.11,.11,.5);
+    setTimeout(()=>{if(id!==turno)return;d.lit=1;d.red=0;nota(d,.8);mostrar(d)},t*1000)});
+  setTimeout(()=>{if(id===turno)soltar(1600)},t*1000);
+}
+ 
+/* ───── lectura ───── */
+const nt=$('nt'),cache={};
+function nombre(s){
+  if(nt.textContent!==s)nt.textContent=s;
+  const mx=parseFloat(getComputedStyle($('n')).height)*.98,w=$('base').clientWidth;
+  nt.style.fontSize='100px';const k=cache[s]||(cache[s]=nt.getBoundingClientRect().width||nt.offsetWidth);
+  nt.style.fontSize=Math.min(mx,(w-6)/nt.offsetWidth*100)+'px';
+}
+const MALOS=/^(lp|singles?|banda sonora|producción musical|lp \/.*|-)?$/i;
+function mostrar(n){
+  active=n;nombre(n.a);const d=$('disco');d.textContent=(n.t&&n.t!=='-')?n.t+'  ':'';
+  const i=document.createElement('i');i.textContent=[n.y,n.f.toLowerCase(),MALOS.test(n.rol)?'':n.rol.toLowerCase()].filter(Boolean).join(' · ');d.append(i);
+}
+let sT;function soltar(ms=500){clearTimeout(sT);sT=setTimeout(()=>{active=null;nombre('cristián heyne');$('disco').textContent=''},ms)}
+ 
+/* ───── manos ───── */
+function cerca(x,y,R){let b=null,m=R;for(const n of N){const d=Math.hypot(n.px-x,n.py-y);if(d<m){m=d;b=n}}return b}
+let bajoDedo=null,ini=null;
+function pasar(e){
+  const n=cerca(e.clientX,e.clientY,e.pointerType==='touch'?30:22);
+  if(n&&n!==bajoDedo){turno++;clearTimeout(sT);n.lit=1;n.red=0;mostrar(n);nota(n,.55)}
+  if(!n&&bajoDedo)soltar();
+  bajoDedo=n;
+}
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'||ini)pasar(e)});
+cv.addEventListener('pointerdown',e=>{encenderUna();ini=[e.clientX,e.clientY];if(e.pointerType==='touch'){bajoDedo=null;pasar(e)}});
+cv.addEventListener('pointerup',e=>{
+  const quieto=ini&&Math.hypot(e.clientX-ini[0],e.clientY-ini[1])<10;ini=null;if(!quieto){if(e.pointerType==='touch'){bajoDedo=null;soltar(900)}return}
+  if(e.clientY<TOP+14&&quakes.length){const q=quakes.reduce((a,b)=>Math.abs(xt(a.t)-e.clientX)<Math.abs(xt(b.t)-e.clientX)?a:b);
+    q.son=now;cabeza=clamp((q.t-desde)/SEM,0,1);temblar(q);return}
+  const n=cerca(e.clientX,e.clientY,e.pointerType==='touch'?34:26);if(n){clearTimeout(sT);hilo(n)}
 });
-load();
+cv.addEventListener('pointercancel',()=>{ini=null;bajoDedo=null;soltar()});
+cv.addEventListener('pointerleave',()=>{if(bajoDedo){bajoDedo=null;soltar()}});
+let primera=true;function encenderUna(){if(primera){primera=false;encender()}else if(A&&!mudo)A.resume()}
+$('son').addEventListener('click',()=>{primera=false;mudo?encender():callar()});
+cv.addEventListener('keydown',e=>{
+  const s={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+  if(s){e.preventDefault();encenderUna();turno++;clearTimeout(sT);const n=N[((active?active.i:s>0?-1:0)+s+N.length)%N.length];n.lit=1;n.red=0;mostrar(n);nota(n)}
+  else if((e.key==='Enter'||e.key===' ')&&active){e.preventDefault();encenderUna();clearTimeout(sT);hilo(active)}
+  else if(e.key==='Escape')soltar(0);
+});
+document.addEventListener('visibilitychange',()=>{if(A)document.hidden?A.suspend():!mudo&&A.resume()});
+ 
+/* ───── fuentes vivas ───── */
+async function discos(){
+  try{const r=await fetch('/api/portfolio');if(!r.ok)throw 0;const j=await r.json();if(!j.entries.length)throw 0;preparar(j.entries)}
+  catch(_){preparar(COPIA.split('\n').map(l=>{const p=l.split('|');return{artist:p[0],title:p[1],format:p[2],year:+p[3],role:p[4]||''}}))}
+}
+async function sismos(){
+  let q;
+  try{
+    const u='https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=100&orderby=time&minmagnitude=2&minlatitude=-56&maxlatitude=-17&minlongitude=-76&maxlongitude=-66&starttime='+new Date(Date.now()-SEM).toISOString().slice(0,19);
+    const j=await(await fetch(u)).json();
+    q=j.features.filter(f=>/chile/i.test(f.properties.place||'')).map(f=>({t:f.properties.time,lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1],dep:f.geometry.coordinates[2]||10,mag:+f.properties.mag,
+      lugar:f.properties.place.replace(/^\d+\s*km\s+[A-Z]+\s+of\s+/i,'').replace(/^off (the )?coast of\s*/i,'frente a ').replace(/^near the coast of\s*/i,'costa de ').replace(/,?\s*chile$/i,'').trim()||'chile'}));
+  }catch(_){
+    if(quakes.length)return;
+    q=SISMOS.split('\n').map(l=>{const p=l.split('|');return{t:Date.parse(p[0]),lat:+p[1],lon:+p[2],dep:+p[3],mag:+p[4],lugar:p[5]}});
+  }
+  desde=Date.now()-SEM;q=q.filter(x=>x.t>desde);
+  const antes=quakes.length?Math.max(...quakes.map(x=>x.t)):null;
+  const nuevos=antes?q.filter(x=>x.t>antes):[];
+  const primeraVez=!quakes.length;quakes=q;
+  if(nuevos.length){const n=nuevos.sort((a,b)=>b.mag-a.mag)[0];n.son=now;temblar(n)} // tembló recién
+  if(primeraVez&&q.length){const m=q.reduce((a,b)=>b.mag>a.mag?b:a);cabeza=Math.max(0,(m.t-desde)/SEM-2/CFG.semana)}
+}
+function medir(){const w=innerWidth,h=innerHeight;D=Math.min(2,devicePixelRatio||1);const c=w!==W||Math.abs(h-H)>90;W=w;H=h;
+  cv.width=W*D;cv.height=H*D;for(const k in cache)delete cache[k];nombre(active?active.a:'cristián heyne');if(c)acomodar()}
+addEventListener('resize',medir);
+medir();discos();sismos();setInterval(sismos,120000);requestAnimationFrame(cuadro);
 </script>
-
-<!-- ════════════════════════════════════════════════════════════
-     CHROME + INSTRUMENTO — tal cual tu archivo (sin cambios de lógica)
-     ════════════════════════════════════════════════════════════ -->
-<script>
-function pad(n) { return String(n).padStart(2, '0'); }
-const DAYS   = ['dom','lun','mar','mié','jue','vie','sáb'];
-const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-
-function tick() {
-  const sgo = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Santiago' }));
-  const time = pad(sgo.getHours()) + ':' + pad(sgo.getMinutes()) + ':' + pad(sgo.getSeconds());
-  const date = DAYS[sgo.getDay()] + ' ' + pad(sgo.getDate()) + ' ' + MONTHS[sgo.getMonth()] + ' ' + sgo.getFullYear();
-  document.getElementById('site-time').textContent  = time;
-  document.getElementById('site-date').textContent  = date;
-  document.getElementById('inst-time').textContent  = time;
-  document.getElementById('inst-date').textContent  = date;
-}
-tick(); setInterval(tick, 1000);
-
-function updateAccent() {
-  const sgo  = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Santiago' }));
-  const hour = sgo.getHours() + sgo.getMinutes() / 60;
-
-  const L      = 30 + Math.sin((hour / 24) * Math.PI) * 20;
-  const accent = `hsl(0, 100%, ${L.toFixed(1)}%)`;
-  document.documentElement.style.setProperty('--accent', accent);
-  document.getElementById('sv-accent').textContent = accent;
-  document.getElementById('sv-hour').textContent   = `${hour.toFixed(2)}h → L=${L.toFixed(1)}%`;
-
-  const day = Math.sin((hour / 24) * Math.PI);
-  const bgV = Math.round(247 + day * 8);
-  const fgV = Math.round(32  - day * 15);
-  document.documentElement.style.setProperty('--bg', `rgb(${bgV},${bgV},${bgV})`);
-  document.documentElement.style.setProperty('--fg', `rgb(${fgV},${fgV},${fgV})`);
-}
-updateAccent(); setInterval(updateAccent, 60000);
-
-async function geo() {
-  try {
-    const d = await (await fetch('https://ipapi.co/json/')).json();
-    if (d && d.city) {
-      document.getElementById('meta-loc').textContent = (d.city || '') + (d.country_code ? ', ' + d.country_code : '');
-      document.getElementById('meta-ip').textContent  = d.ip || '';
-    }
-  } catch(_) {}
-}
-
-async function counter() {
-  try {
-    const d = await (await fetch('https://countapi.mileshilliard.com/api/v1/hit/cristianheyne-xyz')).json();
-    if (d && d.value != null) {
-      const n = Number(d.value);
-      document.getElementById('visitor-num').textContent = n.toLocaleString('es-CL');
-      document.getElementById('sv-pad').textContent = `n=${n} → 1.100REM`;
-    }
-  } catch(_) {}
-}
-
-function triggerSeismicGlitch() {
-  const el = document.getElementById('site-name-el');
-  el.classList.remove('glitch-seismic');
-  void el.offsetWidth;
-  el.classList.add('glitch-seismic');
-  el.addEventListener('animationend', () => el.classList.remove('glitch-seismic'), { once: true });
-}
-
-function triggerModeGlitch() {
-  const el = document.getElementById('site-name-el');
-  el.classList.remove('glitch-mode');
-  void el.offsetWidth;
-  el.classList.add('glitch-mode');
-  el.addEventListener('animationend', () => el.classList.remove('glitch-mode'), { once: true });
-}
-
-let sismoList = [];
-
-function sismoTimeStr(ms) {
-  const diff  = Date.now() - ms;
-  const mins  = Math.floor(diff / 60000);
-  const hours = Math.floor(mins / 60);
-  const days  = Math.floor(hours / 24);
-  if (days > 0)  return `${days}D ${pad(hours % 24)}H ${pad(mins % 60)}M`;
-  if (hours > 0) return `${pad(hours)}H ${pad(mins % 60)}M`;
-  return `${pad(mins)}M`;
-}
-
-function sismoRender() {
-  const container = document.getElementById('sv-sismos');
-  if (!container || !sismoList.length) return;
-
-  container.innerHTML = '';
-  sismoList.forEach(({ mag, ms, place, depth }, idx) => {
-    const timeStr = sismoTimeStr(ms);
-    const row = document.createElement('div');
-    row.className = 'sismo-row';
-
-    const secsAgo = (Date.now() - ms) / 1000;
-    if (idx === 0 && (mag >= 6.0 || secsAgo < 1800)) {
-      row.classList.add('sismo-accent');
-    } else if (idx === 0 && mag >= 4.0) {
-      row.classList.add('sismo-fg');
-    } else {
-      row.classList.add('sismo-muted');
-    }
-
-    row.innerHTML = `<span class="sismo-mag">M${mag.toFixed(1)}</span> · ${timeStr} · ${place} · ${depth}KM`;
-    container.appendChild(row);
-  });
-}
-
-async function seismicFetch() {
-  try {
-    const url = 'https://earthquake.usgs.gov/fdsnws/event/1/query' +
-      '?format=geojson&limit=5&orderby=time&minmagnitude=1.5' +
-      '&minlatitude=-56&maxlatitude=-17&minlongitude=-76&maxlongitude=-66';
-    const data = await (await fetch(url)).json();
-    if (!data.features || !data.features.length) return;
-
-    const prevFirst = sismoList.length ? sismoList[0].ms : null;
-
-    sismoList = data.features.map(eq => {
-      const mag   = parseFloat(eq.properties.mag);
-      const ms    = eq.properties.time;
-      const depth = Math.round(eq.geometry.coordinates[2]);
-      let place   = eq.properties.place || '';
-      place = place.replace(/^\d+\s*km\s+[A-Z]+\s+of\s+/i, '');
-      place = place.replace(/,?\s*chile$/i, '').trim().toUpperCase();
-      if (place.length > 20) place = place.substring(0, 20) + '…';
-      return { mag, ms, place, depth };
-    });
-
-    sismoRender();
-
-    const newFirst = sismoList[0].ms;
-    if (newFirst !== prevFirst) {
-      const firstRow = document.getElementById('sv-sismos')?.firstChild;
-      if (firstRow && sismoList[0].mag >= 4.0) {
-        firstRow.classList.add('sismo-new');
-      }
-      const secsAgo = (Date.now() - newFirst) / 1000;
-      if (secsAgo < 3600) triggerSeismicGlitch();
-    }
-  } catch(_) {}
-}
-
-window.addEventListener('load', () => {
-  const src = document.getElementById('site') || document.body;
-  const f = window.getComputedStyle(src).fontFamily;
-  const el = document.getElementById('sv-font');
-  if (el) el.textContent = f.split(',')[0].replace(/['"]/g, '').trim();
-});
-
-geo(); counter(); seismicFetch();
-setInterval(seismicFetch, 300000);
-setInterval(sismoRender,  60000);
-
-function toggleMode() {
-  triggerModeGlitch();
-  const entering = !document.body.classList.contains('inst-mode');
-  document.body.classList.toggle('inst-mode');
-  document.getElementById('layer').setAttribute('aria-hidden', entering ? 'false' : 'true');
-}
-
-document.getElementById('inst-trigger').addEventListener('click', toggleMode);
-document.getElementById('grid-mode-trigger').addEventListener('click', toggleMode);
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && document.body.classList.contains('inst-mode')) toggleMode();
-});
-
-const ZONES_CFG = [
-  { id: 'I',   wave: 'sine',     base: 55.00,   top: 220.00,   name: 'sine',     revTime: 20, revDecay: 1.5 },
-  { id: 'II',  wave: 'triangle', base: 110.00,  top: 440.00,   name: 'triangle', revTime: 14, revDecay: 1.7 },
-  { id: 'III', wave: 'sine',     base: 220.00,  top: 880.00,   name: 'sine',     revTime: 9,  revDecay: 2.0 },
-  { id: 'IV',  wave: 'square',   base: 330.00,  top: 1100.00,  name: 'square',   revTime: 5,  revDecay: 2.5, preFilter: 900, maxFilter: 1200 },
-  { id: 'V',   wave: 'sine',     base: 880.00,  top: 3520.00,  name: 'sine ×',   revTime: 3,  revDecay: 3.0 },
-];
-
-let actx = null, analyser = null;
-
-function initAudio() {
-  if (actx) return;
-  actx = new (window.AudioContext || window.webkitAudioContext)();
-  analyser = actx.createAnalyser();
-  analyser.fftSize = 1024;
-  analyser.connect(actx.destination);
-}
-
-class ZoneSynth {
-  constructor(cfg) {
-    this.cfg = cfg; this.osc = null; this.filt = null; this.preFilt = null;
-    this.on = false; this.gain = null; this.conv = null; this.convDry = null; this.convWet = null;
-  }
-
-  _buildChain() {
-    if (this.conv) return;
-    const len = Math.floor(actx.sampleRate * this.cfg.revTime);
-    const buf = actx.createBuffer(2, len, actx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = buf.getChannelData(ch);
-      for (let i = 0; i < len; i++)
-        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, this.cfg.revDecay);
-    }
-    this.conv = actx.createConvolver(); this.conv.buffer = buf;
-    this.convDry = actx.createGain(); this.convDry.gain.value = 0.5;
-    this.convWet = actx.createGain(); this.convWet.gain.value = 0.5;
-    this.gain    = actx.createGain(); this.gain.gain.value = 0;
-    this.gain.connect(this.convDry);
-    this.gain.connect(this.conv);
-    this.convDry.connect(analyser);
-    this.conv.connect(this.convWet);
-    this.convWet.connect(actx.destination);
-  }
-
-  activate() {
-    if (this.on || !actx) return;
-    this.on = true;
-    this._buildChain();
-    this.filt = actx.createBiquadFilter();
-    this.filt.type = 'lowpass'; this.filt.Q.value = 2.5;
-    this.filt.frequency.value = this.cfg.maxFilter || 2000;
-    this.osc = actx.createOscillator();
-    this.osc.type = this.cfg.wave;
-    this.osc.frequency.value = this.cfg.base;
-    if (this.cfg.preFilter) {
-      this.preFilt = actx.createBiquadFilter();
-      this.preFilt.type = 'lowpass';
-      this.preFilt.frequency.value = this.cfg.preFilter;
-      this.preFilt.Q.value = 0.4;
-      this.osc.connect(this.preFilt);
-      this.preFilt.connect(this.filt);
-    } else {
-      this.osc.connect(this.filt);
-    }
-    this.filt.connect(this.gain);
-    this.osc.start();
-    this.gain.gain.setTargetAtTime(0.65, actx.currentTime, 0.025);
-  }
-
-  deactivate() {
-    if (!this.on) return;
-    this.on = false;
-    this.gain.gain.setTargetAtTime(0, actx.currentTime, 0.07);
-    const o = this.osc, f = this.filt, pf = this.preFilt;
-    setTimeout(() => {
-      try { o.stop(); o.disconnect(); f.disconnect(); if (pf) pf.disconnect(); } catch(e) {}
-    }, 300);
-    this.osc = null; this.filt = null; this.preFilt = null;
-  }
-
-  move(xr, yr) {
-    if (!this.osc) return null;
-    const freq = this.cfg.base * Math.pow(this.cfg.top / this.cfg.base, xr);
-    this.osc.frequency.setTargetAtTime(freq, actx.currentTime, 0.035);
-    const maxF = this.cfg.maxFilter || 20000;
-    const fc = 180 * Math.pow(maxF / 180, 1 - yr);
-    this.filt.frequency.setTargetAtTime(fc, actx.currentTime, 0.035);
-    return freq;
-  }
-}
-
-const instZonesEl = document.getElementById('inst-zones');
-const synths  = ZONES_CFG.map(cfg => new ZoneSynth(cfg));
-const zoneEls = [];
-
-ZONES_CFG.forEach((cfg, i) => {
-  const z = document.createElement('div');
-  z.className = 'zone';
-  z.innerHTML = `
-    <div class="zone-id">${cfg.id}</div>
-    <div class="zone-area"><div class="v-line" id="vl-${i}"></div></div>
-    <div class="zone-meta">
-      <span class="wave-type">${cfg.name}</span><br>
-      <span class="rev-label">${cfg.revTime}s</span>
-    </div>`;
-  instZonesEl.appendChild(z);
-  zoneEls.push(z);
-});
-
-const activeSet = new Set();
-const activationOrder = [];
-let hinted = false;
-
-function hideHint() {
-  if (!hinted) { document.getElementById('inst-hint').classList.add('gone'); hinted = true; }
-}
-
-function updateActiveDisplay() {
-  const ids = [...activeSet].map(j => ZONES_CFG[j].id);
-  document.getElementById('inst-active-id').textContent = ids.length ? ids.join(' · ') : '—';
-  if (!ids.length) {
-    document.getElementById('inst-r-freq').textContent = '——\u00a0hz';
-    document.getElementById('inst-r-wave').textContent = '—';
-  }
-}
-
-function toggleZone(i) {
-  initAudio();
-  if (actx.state === 'suspended') actx.resume();
-  hideHint();
-
-  if (synths[i].on) {
-    synths[i].deactivate();
-    zoneEls[i].classList.remove('active');
-    activeSet.delete(i);
-    const idx = activationOrder.indexOf(i);
-    if (idx > -1) activationOrder.splice(idx, 1);
-  } else {
-    if (activationOrder.length >= 2) {
-      const oldest = activationOrder.shift();
-      synths[oldest].deactivate();
-      zoneEls[oldest].classList.remove('active');
-      activeSet.delete(oldest);
-    }
-    synths[i].activate();
-    zoneEls[i].classList.add('active');
-    activeSet.add(i);
-    activationOrder.push(i);
-  }
-  updateActiveDisplay();
-}
-
-function applyMove(i, clientX, clientY) {
-  if (!synths[i].on) return;
-  const rect = zoneEls[i].getBoundingClientRect();
-  const area = zoneEls[i].querySelector('.zone-area');
-  const ar   = area.getBoundingClientRect();
-  const xr   = Math.max(0, Math.min(1, (clientX - ar.left) / ar.width));
-  const yr   = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
-  const freq = synths[i].move(xr, yr);
-  const vl   = document.getElementById(`vl-${i}`);
-  if (vl) vl.style.left = (clientX - ar.left) + 'px';
-  if (freq != null) {
-    document.getElementById('inst-r-freq').textContent = freq.toFixed(1) + '\u00a0hz';
-    document.getElementById('inst-r-wave').textContent = ZONES_CFG[i].wave;
-  }
-}
-
-zoneEls.forEach((el, i) => {
-  el.addEventListener('click', () => toggleZone(i));
-  el.addEventListener('mousemove', e => {
-    const area = el.querySelector('.zone-area');
-    const ar = area.getBoundingClientRect();
-    const vl = document.getElementById(`vl-${i}`);
-    if (vl) vl.style.left = (e.clientX - ar.left) + 'px';
-    if (synths[i].on) applyMove(i, e.clientX, e.clientY);
-  });
-});
-
-const layer = document.getElementById('layer');
-const touchMap = {};
-
-layer.addEventListener('touchstart', e => {
-  if (e.target.closest('#inst-trigger')) return;
-  e.preventDefault(); hideHint(); initAudio();
-  if (actx.state === 'suspended') actx.resume();
-  for (const t of e.changedTouches) {
-    const el = document.elementFromPoint(t.clientX, t.clientY);
-    const zone = el && el.closest('.zone');
-    const i = zone ? zoneEls.indexOf(zone) : -1;
-    if (i >= 0) {
-      touchMap[t.identifier] = i;
-      if (!synths[i].on) {
-        if (activationOrder.length >= 2) {
-          const oldest = activationOrder.shift();
-          synths[oldest].deactivate(); zoneEls[oldest].classList.remove('active'); activeSet.delete(oldest);
-        }
-        synths[i].activate(); zoneEls[i].classList.add('active');
-        activeSet.add(i); activationOrder.push(i); updateActiveDisplay();
-      }
-      applyMove(i, t.clientX, t.clientY);
-    }
-  }
-}, { passive: false });
-
-layer.addEventListener('touchmove', e => {
-  if (e.target.closest('#inst-trigger')) return;
-  e.preventDefault();
-  for (const t of e.changedTouches) {
-    const i = touchMap[t.identifier];
-    if (i !== undefined) applyMove(i, t.clientX, t.clientY);
-  }
-}, { passive: false });
-
-layer.addEventListener('touchend', e => {
-  for (const t of e.changedTouches) {
-    const i = touchMap[t.identifier];
-    if (i !== undefined) {
-      synths[i].deactivate(); zoneEls[i].classList.remove('active');
-      activeSet.delete(i);
-      const idx = activationOrder.indexOf(i);
-      if (idx > -1) activationOrder.splice(idx, 1);
-      delete touchMap[t.identifier];
-    }
-  }
-  updateActiveDisplay();
-}, { passive: false });
-
-const canvas = document.getElementById('inst-scope');
-const cx = canvas.getContext('2d');
-
-function resizeCanvas() {
-  canvas.width  = canvas.offsetWidth  * devicePixelRatio;
-  canvas.height = canvas.offsetHeight * devicePixelRatio;
-}
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
-
-function drawScope() {
-  requestAnimationFrame(drawScope);
-  const W = canvas.width, H = canvas.height;
-  cx.clearRect(0, 0, W, H);
-  if (!analyser || activeSet.size === 0) {
-    cx.beginPath(); cx.strokeStyle = '#141414'; cx.lineWidth = 1;
-    cx.moveTo(0, H / 2); cx.lineTo(W, H / 2); cx.stroke();
-    return;
-  }
-  const data = new Float32Array(analyser.fftSize);
-  analyser.getFloatTimeDomainData(data);
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ff0000';
-  cx.beginPath();
-  cx.strokeStyle = accent; cx.lineWidth = devicePixelRatio; cx.lineJoin = 'round';
-  const sliceW = W / data.length;
-  data.forEach((v, i) => {
-    const x = i * sliceW, y = (0.5 + v * 0.42) * H;
-    i === 0 ? cx.moveTo(x, y) : cx.lineTo(x, y);
-  });
-  cx.stroke();
-}
-drawScope();
-</script>
-  <script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
+ 
